@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captain's Orders</title>
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2C3E50">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDF6E3; /* Parchment color */
+        }
+        .font-pirate {
+            font-family: 'IM Fell English SC', serif;
+        }
+        .card-bg {
+            background-image: url('https://www.transparenttextures.com/patterns/old-paper.png');
+            background-color: #F5EFE0;
+        }
+        .btn-pirate {
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.12);
+        }
+        .btn-pirate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+        .btn-pirate:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.12);
+        }
+        #order-text {
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#2C3E50] text-[#EAEAEA] flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl text-center">
+        <header class="mb-8">
+            <h1 class="font-pirate text-5xl md:text-6xl text-[#FDF6E3] drop-shadow-lg">Captain's Orders</h1>
+            <p class="text-lg text-[#BDC3C7] mt-2">No more parley with procrastination!</p>
+        </header>
+
+        <main class="card-bg border-4 border-[#8E44AD] rounded-lg p-6 md:p-10 shadow-2xl w-full mb-8 text-[#34495E]">
+            <h2 class="font-pirate text-2xl mb-4 text-[#C0392B]">Your Next Order, Matey:</h2>
+            <div id="order-text" class="text-2xl md:text-3xl font-bold">
+                Awaiting your command...
+            </div>
+        </main>
+
+        <footer class="w-full">
+             <p class="font-pirate text-xl mb-4 text-[#FDF6E3]">What kind of quest be ye ready for?</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="getOrder('quick')" class="btn-pirate bg-[#27AE60] text-white font-bold py-3 px-4 rounded-lg text-lg">Quick Task (5-15m)</button>
+                <button onclick="getOrder('creative')" class="btn-pirate bg-[#2980B9] text-white font-bold py-3 px-4 rounded-lg text-lg">Creative Booty (30m+)</button>
+                <button onclick="getOrder('voyage')" class="btn-pirate bg-[#F39C12] text-white font-bold py-3 px-4 rounded-lg text-lg">Grand Voyage (1hr+)</button>
+                <button onclick="getOrder('any')" class="btn-pirate bg-[#C0392B] text-white font-bold py-3 px-4 rounded-lg text-lg">Surprise Me, Cap'n!</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- Task Database ---
+        const tasks = [
+            { order: "Swab the deck! (Tidy one flat surface)", category: "quick" },
+            { order: "Chart a course! (Write your top 3 priorities for today)", category: "quick" },
+            { order: "Drink a ration of water! (A full glass, now!)", category: "quick" },
+            { order: "Drop and give me 10! (Push-ups, squats, or jumping jacks)", category: "quick" },
+            { order: "Send a raven! (Reply to ONE important email or message)", category: "quick" },
+            { order: "This task is gouda get you moving! (10 minutes of stretching)", category: "quick" },
+            { order: "Clear the clutter from your captain's quarters (your desk)!", category: "quick" },
+            { order: "Carve a scrimshaw! (Doodle or sketch for 15 minutes)", category: "creative" },
+            { order: "Write a sea shanty about being your truest self!", category: "creative" },
+            { order: "Design a new flag for your ship!", category: "creative" },
+            { order: "Whip up a new veggie grog! (Try a new vegetarian smoothie or snack)", category: "creative" },
+            { order: "Find a new sea shanty or folk song and learn the chorus.", category: "creative" },
+            { order: "Write a log entry about a small, good thing that happened this week.", category: "creative" },
+            { order: "Explore a new island! (Go for a 30-minute walk, no destination needed)", category: "voyage" },
+            { order: "Read a chapter of a book, ye scurvy dog!", category: "voyage" },
+            { order: "Tackle a beastie! (Do one load of laundry from start to finish)", category: "voyage" },
+            { order: "Forage for supplies! (Plan and make a list for your next grocery run)", category: "voyage" },
+            { order: "Learn about a local activist group or mutual aid network for 15 minutes.", category: "voyage" },
+            { order: "Deep clean one part of the galley (kitchen) or head (bathroom).", category: "voyage" }
+        ];
+
+        const orderTextElement = document.getElementById('order-text');
+        let lastOrder = '';
+
+        // --- Get Order Function ---
+        function getOrder(category) {
+            let potentialOrders;
+            if (category === 'any') {
+                potentialOrders = tasks;
+            } else {
+                potentialOrders = tasks.filter(task => task.category === category);
+            }
+            if (potentialOrders.length > 1) {
+                potentialOrders = potentialOrders.filter(task => task.order !== lastOrder);
+            }
+            const randomIndex = Math.floor(Math.random() * potentialOrders.length);
+            const newOrder = potentialOrders[randomIndex].order;
+            lastOrder = newOrder;
+            orderTextElement.style.opacity = 0;
+            setTimeout(() => {
+                orderTextElement.textContent = newOrder;
+                orderTextElement.style.opacity = 1;
+            }, 300);
+        }
+
+        // --- Service Worker Registration ---
+        // This script checks if the browser supports service workers and registers our sw.js file.
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('Ghostly Crew (ServiceWorker) hired:', registration);
+                }).catch(error => {
+                    console.log('Hiring of Ghostly Crew failed:', error);
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>
+
